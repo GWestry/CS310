@@ -1,6 +1,3 @@
-template <class ItemType>
-void swap(ItemType& one, ItemType& two);
-
 template<class ItemType>
 // Assumes ItemType is either a built-in simple type or a class
 // with overloaded relational operators.
@@ -52,10 +49,10 @@ void HeapType<ItemType>::ReheapDown(int root, int bottom)
       maxChild = leftChild;
     else
     {
-      if (elements[leftChild] <= elements[rightChild])
-        maxChild = rightChild;
-      else
+      if (elements[rightChild] < elements[leftChild])
         maxChild = leftChild;
+      else
+        maxChild = rightChild;
     }
     if (elements[root] < elements[maxChild])
     {
@@ -64,4 +61,3 @@ void HeapType<ItemType>::ReheapDown(int root, int bottom)
     }
   }
 }
-
