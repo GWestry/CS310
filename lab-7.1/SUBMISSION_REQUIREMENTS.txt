@@ -21,11 +21,14 @@ Required drawings:
   You may hand-draw the traces and scan them as images, or combine them into
   one PDF. The Traces folder contains readable examples to use as guides.
 
-Recommended file names:
-  Problem01.cpp
-  Problem01_Trace.jpg
-  Problem02.cpp
-  Problem02_Trace.jpg
+Required naming pattern:
+  Use a descriptive operation name, as in:
+  ReverseLinkedList.cpp
+  Drawing_Reverse.jpg
+  BinarySearchSortedList.cpp
+  Drawing_BinarySearch.jpg
+  QuickSortLinkedList.cpp
+  Drawing_QuickSort.jpg
   ...
   Reflections.pdf
 

@@ -1,0 +1,50 @@
+SUBMISSION FILE NAMES
+
+Submit one .cpp file per numbered problem. The descriptive names below match
+the screenshot examples and make the submitted folder easier to grade.
+
+01  ReverseLinkedList.cpp
+02  MiddleLinkedList.cpp
+03  DetectCycle.cpp
+04  MergeSortedLinkedLists.cpp
+05  RemoveDuplicates.cpp
+06  PartitionLinkedList.cpp
+07  ReverseDoublyLinkedList.cpp
+08  SortedDoublyInsertion.cpp
+09  DeleteDoublyNode.cpp
+10  PairSumLinkedList.cpp
+11  FlattenMultilevelList.cpp
+12  RotateDoublyLinkedList.cpp
+13  CircularCycleLength.cpp
+14  SortedCircularInsertion.cpp
+15  DeleteCircularNode.cpp
+16  SplitCircularList.cpp
+17  Josephus.cpp
+18  SortStack.cpp
+19  ReverseStack.cpp
+20  PostfixEvalRecursive.cpp
+21  BalancedParentheses.cpp
+22  ReverseQueue.cpp
+23  EnqueueRecursive.cpp
+24  InterleaveQueue.cpp
+25  GenerateBinaryNumbers.cpp
+26  BinarySearchSortedList.cpp
+27  QuickSortLinkedList.cpp
+28  MergeSortLinkedList.cpp
+29  HeapSort.cpp
+30  RecursiveInsertionSort.cpp
+
+Also submit:
+  RecursiveADT.h
+  Reflections.pdf
+
+Drawings:
+  Drawing01_ReverseLinkedList.jpg
+  Drawing02_MiddleLinkedList.jpg
+  ...
+  Drawing30_RecursiveInsertionSort.jpg
+
+These names match the screenshot examples:
+  ReverseLinkedList.cpp
+  BinarySearchSortedList.cpp
+  QuickSortLinkedList.cpp

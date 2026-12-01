@@ -1,0 +1,151 @@
+REFLECTION DRAFT
+
+Challenge Question 1
+Recursion is natural for tree-like structures because each child is a smaller
+copy of the same problem. In linear lists, recursion has the same traversal
+cost as iteration but adds one stack frame per node. Deep lists can cause
+stack overflow. Iteration is usually safer for large linear structures.
+
+Challenge Question 2
+A compiler can remove tail-call frames only for a true tail call. Tail
+recursive list traversal is a better candidate for optimization. Stack and
+queue operations usually do work while unwinding, so they are not tail
+recursive and should not assume compiler optimization.
+
+Challenge Question 3
+Circular lists have no NULL end, so a cycle/list test must stop when the
+cursor reaches the original head or a visited count limit is reached.
+Edge cases include empty, one-node circular lists, malformed two-node links,
+and cycles that contain the original head.
+
+Challenge Question 4
+Recursion is useful for quicksort and merge sort because divide-and-conquer
+matches the problem structure. Recursion is preferable when readability and
+small input size matter. Iterative bottom-up merge sort is more robust for
+large data because it avoids deep recursion and worst-case quicksort behavior.
+
+Challenge Question 5
+The hardest example was linked-list reversal or linked-list quicksort
+depending on the problem. Stack/heap drawings showed exactly which pointer
+must change before the recursive call, which pointer changes on return, and
+which node becomes the final head.
+
+Problem Reflection 01
+Base: empty or one-node list. Edge: empty and one node. Idea: reverse rest,
+point current node behind it. Benefit: compact and mirrors structure.
+Drawback: O(n) call-stack space.
+
+Problem Reflection 02
+Base: fast is NULL or fast->next is NULL. Edge: even, odd, empty, one node.
+Use slow/fast pointers. Benefit: no length calculation. Drawback: recursion
+adds stack frames.
+
+Problem Reflection 03
+Base: fast reaches NULL or slow equals fast. Edge: no cycle, self-loop,
+longer cycle. Use Floyd pointers. Drawback: recursive overhead.
+
+Problem Reflection 04
+Base: either list is NULL. Edge: empty list and equal values. Reconnect each
+smaller head. Benefit: straightforward divide-and-conquer.
+
+Problem Reflection 05
+Base: current is NULL or no duplicates remain. Edge: all equal and no
+duplicates. Recursively remove later occurrences. Drawback: O(n^2).
+
+Problem Reflection 06
+Base: current is NULL. Edge: all values below or above x and equal values.
+Recursively move nodes to low/high chains.
+
+Problem Reflection 07
+Base: node is NULL. Edge: empty and one node. Swap next/prev on each return.
+
+Problem Reflection 08
+Base: current is NULL or value belongs before current. Edge: insert head,
+tail, empty, duplicate.
+
+Problem Reflection 09
+Base: empty or target found. Edge: head, tail, missing value.
+Repair predecessor/successor links on return.
+
+Problem Reflection 10
+Base: no outer or inner node remains. Edge: empty, one node, no pair.
+Drawback: O(n^2).
+
+Problem Reflection 11
+Base: node is NULL. Edge: child-only, next-only, no nodes.
+Visit child before next. Drawback: stack depth follows nesting.
+
+Problem Reflection 12
+Base: empty or k<=0. Edge: k=n, k>n, negative k, one node.
+Split and reconnect circular/doubly linked links.
+
+Problem Reflection 13
+Base: cursor returns to original head. Edge: one-node cycle.
+Count circular nodes recursively.
+
+Problem Reflection 14
+Base: empty or insertion point found. Edge: head, tail, duplicate.
+Repair circular tail link.
+
+Problem Reflection 15
+Base: no node or successor. Edge: one-node list and missing successor.
+Use successor-copy/bypass behavior.
+
+Problem Reflection 16
+Base: empty or one node. Edge: odd/even length.
+Close both circular lists after midpoint split.
+
+Problem Reflection 17
+Base: n=1. Edge: k=1, k>n, n<=0.
+Benefit: recurrence mirrors survivor remapping.
+
+Problem Reflection 18
+Base: stack empty. Edge: empty, one item, duplicates, descending.
+Drawback: O(n^2) insertion.
+
+Problem Reflection 19
+Base: stack empty. Edge: empty and one item.
+Pop on descent and restore on unwind.
+
+Problem Reflection 20
+Base: token is an operand. Edge: invalid token, division by zero,
+too few operands.
+
+Problem Reflection 21
+Base: end of string. Edge: unmatched opener/closer and wrong closing type.
+
+Problem Reflection 22
+Base: queue empty. Edge: empty and one item.
+Pop on descent and push on unwind.
+
+Problem Reflection 23
+Base: input index reaches size. Edge: empty and duplicate input.
+No queue loop is used.
+
+Problem Reflection 24
+Base: halves collected. Edge: odd length.
+Interleave recursively through saved halves.
+
+Problem Reflection 25
+Base: n reached. Edge: n<=0 and n=1.
+Generate in queue order.
+
+Problem Reflection 26
+Base: range empty or midpoint target. Edge: target too low/high.
+Drawback: midpoint traversal makes it O(n log n).
+
+Problem Reflection 27
+Base: empty or one node. Edge: duplicates, sorted and reverse-sorted input.
+Worst case O(n^2).
+
+Problem Reflection 28
+Base: empty or one node. Edge: duplicates.
+Benefit: guaranteed O(n log n).
+
+Problem Reflection 29
+Base: no larger child. Edge: empty, one item, duplicates.
+Heapify returns one larger child to the root.
+
+Problem Reflection 30
+Base: prefix length one. Edge: empty, one item, sorted, reverse-sorted,
+duplicates. Drawback: worst case O(n^2).

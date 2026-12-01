@@ -1,8 +1,8 @@
 # Recursive Solutions for ADTs
 
 This folder completes the 30 mini-problems from the practice lab. Every
-`Problem01.cpp` through `Problem30.cpp` is a standalone executable with its
-own `main()` and a small demonstration input. `RecursiveADT.h` contains only
+descriptive source file is standalone and has its own `main()` and a small
+demonstration input. `RecursiveADT.h` contains only
 the supplied-style node/ADT scaffolding and safe test helpers.
 
 ## Build and run

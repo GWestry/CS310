@@ -1,246 +1,316 @@
 #include "HeapMaster.h"
 
+#include <chrono>
+#include <iomanip>
 #include <iostream>
 #include <random>
+#include <stdexcept>
 
-using namespace std;
-
-struct PriorityGreater {
-    bool operator()(const Task& first, const Task& second) const {
-        if (first.priority != second.priority)
-            return first.priority < second.priority;
-        return first.arrivalTime > second.arrivalTime;
+struct PriorityCompare {
+    bool operator()(const Task& a, const Task& b) const {
+        return a.priority == b.priority
+            ? a.arrivalTime > b.arrivalTime
+            : a.priority < b.priority;
     }
 };
 
-struct EDFLess {
-    bool operator()(const Task& first, const Task& second) const {
-        if (first.deadline != second.deadline)
-            return first.deadline > second.deadline;
-        return first.arrivalTime > second.arrivalTime;
+struct DeadlineCompare {
+    bool operator()(const Task& a, const Task& b) const {
+        return a.deadline == b.deadline
+            ? a.arrivalTime > b.arrivalTime
+            : a.deadline > b.deadline;
     }
 };
 
-void firstBlood() {
-    cout << "\n1. First Blood\n";
+struct SRTFTask {
+    int id;
+    int remaining;
+    int arrival;
+
+    bool operator<(const SRTFTask& other) const {
+        return remaining < other.remaining;
+    }
+};
+
+struct SRTFCompare {
+    bool operator()(const SRTFTask& a, const SRTFTask& b) const {
+        return a.remaining > b.remaining;
+    }
+};
+
+struct ScheduleStats {
+    int completed;
+    int missed;
+    long long totalWait;
+};
+
+void challenge1() {
+    std::cout << "\n1. First Blood - max heap\n";
     HeapMaster<int, 100> heap;
-    int values[] = {45, 68, 60, 72, 50, 85, 81, 77, 55, 62, 99};
-
-    for (int i = 0; i < 11; i++)
-        heap.push(values[i]);
-
+    const int values[] = {7, 2, 19, 4, 12, 1, 16, 8, 3, 11,
+                          5, 20, 6, 14, 9, 18, 10, 13, 15, 17};
+    for (int value : values) {
+        heap.push(value);
+    }
     heap.printArray();
 }
 
-void extractor() {
-    cout << "\n2. The Extractor\n";
+void challenge2() {
+    std::cout << "\n2. The Extractor - pop the ten largest values\n";
     HeapMaster<int, 100> heap;
-
-    for (int i = 1; i <= 20; i++)
-        heap.push(i * 7);
-    for (int i = 0; i < 10; i++)
-        heap.pop();
-
-    cout << "remaining=" << heap.size() << ", root=" << heap.top() << '\n';
-}
-
-void minAndMax() {
-    cout << "\n3. Min vs Max Kingdom\n";
-    HeapMaster<int, 100, less<int>> maxHeap;
-    HeapMaster<int, 100, greater<int>> minHeap;
-    int values[] = {19, 3, 42, 7, 26};
-
-    for (int i = 0; i < 5; i++) {
-        maxHeap.push(values[i]);
-        minHeap.push(values[i]);
+    for (int value = 1; value <= 20; ++value) {
+        heap.push(value);
     }
-
-    cout << "max top=" << maxHeap.top()
-         << ", min top=" << minHeap.top() << '\n';
-}
-
-void heapSortExample() {
-    cout << "\n4. HeapSort Conquest\n";
-    int values[] = {7, 2, 9, 1, 5, 4};
-    HeapMaster<int, 20, greater<int>> heap;
-    heap.buildHeap(values, 6);
-
-    while (!heap.empty()) {
-        cout << heap.top() << ' ';
+    for (int i = 0; i < 10; ++i) {
+        std::cout << heap.top() << ' ';
         heap.pop();
     }
-    cout << '\n';
+    std::cout << "\nremaining=" << heap.size() << '\n';
 }
 
-void treeVision() {
-    cout << "\n5. Tree Vision\n";
-    HeapMaster<int, 100> heap;
-    int values[] = {45, 68, 60, 72, 50, 85, 81, 77, 55, 62};
+void challenge3() {
+    std::cout << "\n3. Min and max heaps\n";
+    HeapMaster<int, 100> maxHeap;
+    HeapMaster<int, 100, std::greater<int>> minHeap;
+    const int values[] = {19, 3, 42, 7, 26};
+    for (int value : values) {
+        maxHeap.push(value);
+        minHeap.push(value);
+    }
+    std::cout << "max=" << maxHeap.top() << ", min=" << minHeap.top() << '\n';
+}
 
-    heap.buildHeap(values, 10);
+void challenge4() {
+    std::cout << "\n4. Heap sort - ascending and descending\n";
+    int ascending[] = {7, 2, 9, 1, 5, 4};
+    int descending[] = {7, 2, 9, 1, 5, 4};
+    heapSort(ascending, 6);
+    heapSort(descending, 6, std::greater<int>());
+    std::cout << "ascending:  ";
+    for (int value : ascending) {
+        std::cout << value << ' ';
+    }
+    std::cout << "\ndescending: ";
+    for (int value : descending) {
+        std::cout << value << ' ';
+    }
+    std::cout << '\n';
+}
+
+void challenge5() {
+    std::cout << "\n5. Tree Vision - heap printed by level\n";
+    HeapMaster<int, 100> heap;
+    int values[] = {45, 68, 60, 72, 50, 85, 81, 77,
+                    55, 62, 99, 48, 40, 30, 20};
+    heap.buildHeap(values, 15);
     heap.printHeap();
 }
 
-void priorityScheduler() {
-    cout << "\n6. Task Scheduler - Priority\n";
-    HeapMaster<Task, 100, PriorityGreater> scheduler;
+void challenge6() {
+    std::cout << "\n6. Priority scheduler - 100 tasks\n";
+    HeapMaster<Task, 100, PriorityCompare> heap;
+    std::mt19937 random(310);
+    std::uniform_int_distribution<int> priority(1, 100);
+    for (int i = 0; i < 100; ++i) {
+        heap.push({i + 1, priority(random), i, 1, 1000});
+    }
+    int previousPriority = 101;
+    for (int i = 0; i < 100; ++i) {
+        Task task = heap.top();
+        if (task.priority > previousPriority) {
+            throw std::runtime_error("Priority order check failed");
+        }
+        previousPriority = task.priority;
+        if (i < 5) {
+            std::cout << "Task#" << task.id << " (priority "
+                      << task.priority << ") ";
+        }
+        heap.pop();
+    }
+    std::cout << "\nall 100 tasks came out in priority order\n";
+}
 
-    scheduler.push({1, 10, 0, 3, 20});
-    scheduler.push({2, 30, 0, 2, 20});
-    scheduler.push({3, 20, 0, 4, 20});
-
-    while (!scheduler.empty()) {
-        cout << "Task#" << scheduler.top().id << '\n';
-        scheduler.pop();
+void challenge7() {
+    std::cout << "\n7. Earliest deadline first\n";
+    HeapMaster<Task, 100, DeadlineCompare> heap;
+    heap.push({1, 20, 0, 3, 12});
+    heap.push({2, 10, 0, 2, 5});
+    heap.push({3, 30, 0, 4, 8});
+    while (!heap.empty()) {
+        std::cout << "Task#" << heap.top().id
+                  << " deadline=" << heap.top().deadline << '\n';
+        heap.pop();
     }
 }
 
-void edfScheduler() {
-    cout << "\n7. Earliest Deadline First\n";
-    HeapMaster<Task, 100, EDFLess> scheduler;
-
-    scheduler.push({1, 20, 0, 3, 12});
-    scheduler.push({2, 10, 0, 2, 5});
-    scheduler.push({3, 30, 0, 4, 8});
-
-    while (!scheduler.empty()) {
-        cout << "Task#" << scheduler.top().id
-             << " deadline=" << scheduler.top().deadline << '\n';
-        scheduler.pop();
+void challenge8() {
+    std::cout << "\n8. SRTF - change the running task's remaining time\n";
+    HeapMaster<SRTFTask, 100, SRTFCompare> heap;
+    const SRTFTask tasks[] = {{1, 8, 0}, {2, 4, 1}, {3, 2, 2}};
+    int nextTask = 0;
+    int time = 0;
+    while (nextTask < 3 || !heap.empty()) {
+        while (nextTask < 3 && tasks[nextTask].arrival <= time) {
+            heap.push(tasks[nextTask++]);
+        }
+        if (heap.empty()) {
+            ++time;
+            continue;
+        }
+        SRTFTask running = heap.top();
+        std::cout << "time " << time << ": Task#" << running.id
+                  << " remaining=" << running.remaining << '\n';
+        if (running.remaining == 1) {
+            heap.pop();
+        } else {
+            --running.remaining;
+            if (!heap.decreaseKey(0, running)) {
+                throw std::runtime_error("SRTF decreaseKey failed");
+            }
+        }
+        ++time;
     }
 }
 
-void dynamicPriority() {
-    cout << "\n8. Dynamic Priority Change\n";
-    HeapMaster<Task, 100, PriorityGreater> scheduler;
-    Task tasks[] = {
-        {1, 10, 0, 2, 20},
-        {2, 20, 0, 2, 20},
-        {3, 30, 0, 2, 20}
-    };
+void challenge9() {
+    std::cout << "\n9. Build-heap timing - one million values\n";
+    const int count = 1000000;
+    static int values[count];
+    for (int i = 0; i < count; ++i) {
+        values[i] = i;
+    }
 
-    scheduler.buildHeap(tasks, 3);
-    Task changed = tasks[0];
-    changed.priority = 100;
-    scheduler.increaseKey(0, changed);
+    static HeapMaster<int, count> builtHeap;
+    static HeapMaster<int, count> pushedHeap;
 
-    cout << "new top Task#" << scheduler.top().id << '\n';
+    const auto buildStart = std::chrono::steady_clock::now();
+    builtHeap.buildHeap(values, count);
+    const auto buildEnd = std::chrono::steady_clock::now();
+
+    const auto pushStart = std::chrono::steady_clock::now();
+    for (int i = 0; i < count; ++i) {
+        pushedHeap.push(values[i]);
+    }
+    const auto pushEnd = std::chrono::steady_clock::now();
+
+    const double buildMs =
+        std::chrono::duration<double, std::milli>(buildEnd - buildStart).count();
+    const double pushMs =
+        std::chrono::duration<double, std::milli>(pushEnd - pushStart).count();
+    std::cout << std::fixed << std::setprecision(2)
+              << "buildHeap: " << buildMs << " ms\n"
+              << "n pushes:  " << pushMs << " ms\n"
+              << "speedup:   " << pushMs / buildMs << "x\n";
 }
-
-void buildHeapTest() {
-    cout << "\n9. Build-Heap Optimization\n";
-    const int SIZE = 10000;
-    int values[SIZE];
-    mt19937 randomGenerator(310);
-    uniform_int_distribution<int> distribution(1, 1000000);
-
-    for (int i = 0; i < SIZE; i++)
-        values[i] = distribution(randomGenerator);
-
-    HeapMaster<int, SIZE, less<int>> heap;
-    heap.buildHeap(values, SIZE);
-    cout << "built " << heap.size() << " elements\n";
-}
-
-struct Statistics {
-    int completed;
-    int misses;
-};
 
 void makeTasks(Task tasks[], int count) {
-    mt19937 randomGenerator(310);
-    uniform_int_distribution<int> burst(1, 10);
-    uniform_int_distribution<int> priority(1, 100);
-
-    for (int i = 0; i < count; i++) {
+    std::mt19937 random(310);
+    std::uniform_int_distribution<int> burst(1, 10);
+    std::uniform_int_distribution<int> priority(1, 100);
+    for (int i = 0; i < count; ++i) {
         int arrival = i * 2;
-        int burstTime = burst(randomGenerator);
-        tasks[i] = {i + 1, priority(randomGenerator), arrival,
-                    burstTime, arrival + 5000};
+        tasks[i] = {i + 1, priority(random), arrival, burst(random),
+                    arrival + 5000};
     }
 }
 
-Statistics runEDF(Task tasks[], int count) {
-    HeapMaster<Task, 1000, EDFLess> scheduler;
-    Statistics result = {0, 0};
-    int taskIndex = 0;
+template<typename Compare>
+ScheduleStats simulate(const Task tasks[], int count, Compare compare,
+                       const char* name) {
+    HeapMaster<Task, 1000, Compare> heap(compare);
+    ScheduleStats stats = {0, 0, 0};
+    int nextTask = 0;
+    int time = 0;
+    int lastTask = -1;
+    int segmentStart = 0;
+    int segmentsOnLine = 0;
 
-    for (int time = 0; taskIndex < count || !scheduler.empty(); time++) {
-        while (taskIndex < count && tasks[taskIndex].arrivalTime <= time)
-            scheduler.push(tasks[taskIndex++]);
+    std::cout << name << " Gantt intervals ([start,end)):\n";
+    while (nextTask < count || !heap.empty()) {
+        while (nextTask < count && tasks[nextTask].arrivalTime <= time) {
+            heap.push(tasks[nextTask++]);
+        }
 
-        if (!scheduler.empty()) {
-            Task current = scheduler.top();
-            scheduler.pop();
-            current.burstTime--;
-
-            if (current.burstTime > 0)
-                scheduler.push(current);
-            else {
-                result.completed++;
-                if (time + 1 > current.deadline)
-                    result.misses++;
+        int runningId = 0;
+        if (!heap.empty()) {
+            Task running = heap.top();
+            heap.pop();
+            runningId = running.id;
+            --running.burstTime;
+            if (running.burstTime > 0) {
+                heap.push(running);
+            } else {
+                ++stats.completed;
+                if (time + 1 > running.deadline) {
+                    ++stats.missed;
+                }
+                const Task& original = tasks[running.id - 1];
+                stats.totalWait += time + 1 - original.arrivalTime -
+                                   original.burstTime;
             }
         }
-    }
 
-    return result;
-}
-
-Statistics runFixedPriority(Task tasks[], int count) {
-    HeapMaster<Task, 1000, PriorityGreater> scheduler;
-    Statistics result = {0, 0};
-    int taskIndex = 0;
-
-    for (int time = 0; taskIndex < count || !scheduler.empty(); time++) {
-        while (taskIndex < count && tasks[taskIndex].arrivalTime <= time)
-            scheduler.push(tasks[taskIndex++]);
-
-        if (!scheduler.empty()) {
-            Task current = scheduler.top();
-            scheduler.pop();
-            current.burstTime--;
-
-            if (current.burstTime > 0)
-                scheduler.push(current);
-            else {
-                result.completed++;
-                if (time + 1 > current.deadline)
-                    result.misses++;
+        if (lastTask == -1) {
+            lastTask = runningId;
+            segmentStart = time;
+        } else if (lastTask != runningId) {
+            std::cout << '[' << segmentStart << ',' << time << ") ";
+            if (lastTask == 0) {
+                std::cout << "idle ";
+            } else {
+                std::cout << 'T' << lastTask << ' ';
             }
+            if (++segmentsOnLine == 6) {
+                std::cout << '\n';
+                segmentsOnLine = 0;
+            }
+            segmentStart = time;
+            lastTask = runningId;
         }
+        ++time;
     }
 
-    return result;
+    std::cout << '[' << segmentStart << ',' << time << ") ";
+    if (lastTask == 0) {
+        std::cout << "idle";
+    } else {
+        std::cout << 'T' << lastTask;
+    }
+    std::cout << "\n";
+    return stats;
 }
 
-void heapForgeChampion() {
-    cout << "\n10. HeapForge Champion\n";
-    const int TASK_COUNT = 1000;
-    Task tasks[TASK_COUNT];
-    makeTasks(tasks, TASK_COUNT);
+void challenge10() {
+    std::cout << "\n10. EDF vs fixed-priority scheduling\n";
+    const int count = 1000;
+    Task tasks[count];
+    makeTasks(tasks, count);
 
-    Statistics edf = runEDF(tasks, TASK_COUNT);
-    Statistics fixed = runFixedPriority(tasks, TASK_COUNT);
+    ScheduleStats edf = simulate(tasks, count, DeadlineCompare(), "EDF");
+    ScheduleStats fixed =
+        simulate(tasks, count, PriorityCompare(), "Fixed priority");
 
-    cout << "EDF: missed=" << edf.misses
-         << ", completed=" << edf.completed << '\n';
-    cout << "Fixed-Priority: missed=" << fixed.misses
-         << ", completed=" << fixed.completed << '\n';
+    std::cout << "EDF: completed=" << edf.completed
+              << ", missed deadlines=" << edf.missed
+              << ", average wait="
+              << static_cast<double>(edf.totalWait) / edf.completed << '\n';
+    std::cout << "Fixed priority: completed=" << fixed.completed
+              << ", missed deadlines=" << fixed.missed
+              << ", average wait="
+              << static_cast<double>(fixed.totalWait) / fixed.completed << '\n';
 }
 
+//running each of the challenges for the assignment
 int main() {
-    firstBlood();
-    extractor();
-    minAndMax();
-    heapSortExample();
-    treeVision();
-    priorityScheduler();
-    edfScheduler();
-    dynamicPriority();
-    buildHeapTest();
-    heapForgeChampion();
-
-    cout << "\nHeapMaster lab - all challenges executed\n";
+    challenge1();
+    challenge2();
+    challenge3();
+    challenge4();
+    challenge5();
+    challenge6();
+    challenge7();
+    challenge8();
+    challenge9();
+    challenge10();
     return 0;
 }

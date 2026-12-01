@@ -1,280 +1,409 @@
-HAND-DRAWN TRACE TEXT
+HAND-DRAWN STACK/HEAP TRACE TEMPLATE
 
-Draw each problem on its own page. Copy the following exactly. On every page,
-draw two boxes labeled STACK and HEAP/ADT. Under the boxes write:
+Use one page per problem. Draw a CALL STACK column on the left and a
+HEAP/ADT column on the right. Repeat this layout for Frames 1-4:
+
+Frame: function(parameters)
+Locals: important pointer/index/local values
+Heap/ADT: nodes or container state visible to this frame
+Next call or base case:
+
+Then finish with:
+
 BASE CASE:
-UNWIND:
-FINAL:
+EDGE CASES:
+UNWIND/RETURN:
+FINAL HEAP/ADT:
+RETURN VALUE:
 COMPLEXITY:
 
-Use -> for next, <-> for next/prev, and -> HEAD for a circular link.
+1. ReverseLinkedList.cpp
+Input: 1->2->3->4->NULL
+Frame 1: reverse(1); locals head=1, rest=2->3->4
+Frame 2: reverse(2); locals head=2, rest=3->4
+Frame 3: reverse(3); locals head=3, rest=4
+Frame 4/base: reverse(4), then reverse(NULL)
+Heap before: 1->2->3->4->NULL
+Heap on unwind: 4->3; 3->2; 2->1; set 1->next=NULL
+Base case: head is NULL or head->next is NULL.
+Edge cases: empty list and one node.
+Final heap: 4->3->2->1->NULL
+Return: new head 4
+Complexity: Recursive time O(n); stack space O(n); iterative O(n)/O(1).
 
-01
-INPUT: 1->2->3->4
-STACK: reverse(1) -> reverse(2) -> reverse(3) -> reverse(4)
-HEAP: 1->2->3->4->NULL
-BASE CASE: reverse(4) returns 4.
-UNWIND: 4->3; 3->2; 2->1; 1->NULL.
-FINAL: 4->3->2->1->NULL
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+2. MiddleLinkedList.cpp
+Input: 1->2->3->4->5->NULL
+Frame 1: middle(1,1); slow=1, fast=1
+Frame 2: middle(2,3); slow=2, fast=3
+Frame 3: middle(3,5); slow=3, fast=5
+Frame 4/base: fast==NULL or fast->next==NULL
+Heap before: 1->2->3->4->5->NULL
+Heap evolution: arrows show slow one step and fast two steps.
+Base case: fast or fast->next is NULL.
+Edge cases: empty list, one node, and even node count.
+Final heap: middle pointer at node 3.
+Complexity: Recursive time O(n); stack space O(n); iterative O(n)/O(1).
 
-02
-INPUT: 1->2->3->4->5
-STACK: middle(slow=1,fast=1) -> (2,3) -> (3,5) -> base
-HEAP: 1->2->3->4->5
-BASE CASE: fast is NULL or fast->next is NULL.
-UNWIND: slow stops at node 3.
-FINAL: middle = 3
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+3. DetectCycle.cpp
+Input: 1->2->3->4->2, cycle begins at 2
+Frame 1: cycle(1,2); slow=1, fast=2
+Frame 2: cycle(2,1)
+Frame 3: cycle(3,3)
+Frame 4/base: slow==fast
+Heap before: 1->2->3->4->2
+Heap evolution: advance slow one node and fast two nodes.
+Base cases: fast or fast->next is NULL (false); slow==fast (true).
+Edge cases: empty list, one self-loop, and acyclic list.
+Final: pointers meet.
+Return: true
+Complexity: Recursive time O(n); stack space O(n); iterative O(n)/O(1).
 
-03
-INPUT: 1->2->3->2 (cycle)
-STACK: cycle(slow=1,fast=2) -> (2,1) -> (3,3)
-HEAP: 1->2->3->2
-BASE CASE: fast is NULL means false; slow == fast means true.
-UNWIND: slow and fast meet at node 3.
-FINAL: cycle found = true
-COMPLEXITY: Time O(n), space O(n). Floyd iteration space O(1).
+4. MergeSortedLists.cpp
+Input A: 1->3->5; Input B: 2->4->6
+Frame 1: merge(1,2)
+Frame 2: merge(3,2)
+Frame 3: merge(3,4)
+Frame 4/base: merge(5,4), then merge(5,6)
+Heap before: two independent sorted chains
+Heap during unwind: return 1->2->3->4->5->6
+Base case: A is NULL return B; B is NULL return A.
+Edge cases: one or both lists empty; equal values.
+Return: merged head
+Complexity: O(n+m) time; O(n+m) stack space; iterative O(n+m)/O(1).
 
-04
-INPUT: A=1->3->5, B=2->4->6
-STACK: merge(1,2) -> merge(3,2) -> merge(3,4) -> merge(5,4)
-HEAP: two sorted lists A and B
-BASE CASE: one list is NULL; return the other list.
-UNWIND: choose 1, then 2, then 3, then 4, then 5, then 6.
-FINAL: 1->2->3->4->5->6
-COMPLEXITY: Time O(n+m), space O(n+m). Iterative space O(1).
+5. RemoveDuplicates.cpp
+Input: 1->2->1->3->2->NULL
+Frame 1: dedupe(1)
+Frame 2: removeValue(2,1)
+Frame 3: dedupe(2)
+Frame 4/base: removeValue(3,2), then NULL
+Heap before: 1->2->1->3->2->NULL
+Heap evolution: unlink and delete second 1, then second 2.
+Base cases: head is NULL; no remaining equal value.
+Edge cases: empty list, all equal, duplicates are consecutive, none.
+Final heap: 1->2->3->NULL
+Complexity: O(n^2) time; O(n) stack space.
 
-05
-INPUT: 1->2->1->3->2
-STACK: dedupe(1) -> remove(1) -> dedupe(2) -> remove(2)
-HEAP: 1->2->1->3->2
-BASE CASE: current node is NULL.
-UNWIND: delete duplicate 1; delete duplicate 2.
-FINAL: 1->2->3
-COMPLEXITY: Time O(n^2), space O(n). Iterative space O(1).
+6. PartitionLinkedList.cpp
+Input: 3->5->1->4->2->NULL, x=3
+Frame 1: partition(3,x)
+Frame 2: partition(5,x)
+Frame 3: partition(1,x)
+Frame 4/base: partition(2,x), then NULL
+Heap before: LOW=NULL; HIGH=NULL
+Heap evolution: 1,2 attach to LOW; 3,5,4 attach to HIGH.
+Base case: current node is NULL.
+Edge cases: x below all values, above all values, x equal to values.
+Final: LOW=1->2; HIGH=3->5->4
+Return: two heads through LOW/HIGH parameters
+Complexity: O(n) time; O(n) stack space; iterative O(n)/O(1).
 
-06
-INPUT: 3->5->1->4->2, x=3
-STACK: partition(3) -> partition(5) -> partition(1) -> partition(4)
-HEAP: original list; LOW=NULL; HIGH=NULL
-BASE CASE: current node is NULL.
-UNWIND: LOW gets 1, then 2; HIGH gets 3, then 5, then 4.
-FINAL: LOW=2->1; HIGH=4->5->3.
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+7. ReverseDoublyLinkedList.cpp
+Input: 1<->2<->3<->4<->NULL
+Frame 1: reverse(1)
+Frame 2: reverse(2)
+Frame 3: reverse(3)
+Frame 4/base: reverse(4), then reverse(NULL)
+Heap before: 1<->2<->3<->4
+Heap on unwind: swap next and prev for nodes 4,3,2,1.
+Base case: node is NULL.
+Edge cases: empty list and one node.
+Final heap: NULL<->4<->3<->2<->1
+Return: new head 4
+Complexity: O(n)/O(n); iterative O(n)/O(1).
 
-07
-INPUT: 1<->2<->3<->4
-STACK: reverse(1) -> reverse(2) -> reverse(3) -> reverse(4)
-HEAP: 1<->2<->3<->4
-BASE CASE: current node is NULL.
-UNWIND: swap next and prev at every node.
-FINAL: 4<->3<->2<->1
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+8. SortedDoublyInsertion.cpp
+Input: 1<->3<->5<->NULL; insert 4
+Frame 1: insertSorted(1,4)
+Frame 2: insertSorted(3,4)
+Frame 3: insertSorted(5,4)
+Frame 4/base: current==NULL or 4<5
+Heap before: 1<->3<->5
+Heap evolution: new 4<->; set 3.next=4, 4.prev=3, 4.next=5, 5.prev=4.
+Base cases: empty, insert before head, insert after tail.
+Final heap: 1<->3<->4<->5
+Return: head
+Complexity: O(n) worst time; O(n) stack; iterative O(n)/O(1).
 
-08
-INPUT: 1<->3<->5; insert 4
-STACK: insert(1) -> insert(3) -> insert(5) -> base
-HEAP: 1<->3<->5
-BASE CASE: current is NULL or 4 belongs before current.
-UNWIND: connect 3<->4<->5; repair both directions.
-FINAL: 1<->3<->4<->5
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+9. DeleteDoublyNode.cpp
+Input: 1<->2<->3<->NULL; delete 2
+Frame 1: erase(1,2)
+Frame 2: erase(2,2)
+Frame 3/base: found node 2
+Frame 4: unwind repair prev/next
+Heap before: 1<->2<->3
+Heap evolution: delete 2; set 1.next=3 and 3.prev=1.
+Base cases: empty, value not found, delete head, delete tail.
+Final heap: 1<->3
+Complexity: O(n) time; O(n) stack; iterative O(n)/O(1).
 
-09
-INPUT: 1<->2<->3; delete 2
-STACK: erase(1) -> erase(2) -> found
-HEAP: 1<->2<->3
-BASE CASE: current is NULL or current value is 2.
-UNWIND: connect node 1 directly to node 3.
-FINAL: 1<->3
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+10. PairSumLinkedList.cpp
+Input: 1->4->6->9->NULL; target 10
+Frame 1: outer=1, inner=4
+Frame 2: outer=1, inner=6
+Frame 3: outer=1, inner=9
+Frame 4: outer=4, inner=6
+Heap before: 1->4->6->9
+Heap evolution: no pointer change; compare 4+6.
+Base cases: one node, no pair, target pair.
+Final: 4 and 6
+Return: true
+Complexity: O(n^2) time; O(n) stack; iterative O(n^2)/O(1).
 
-10
-INPUT: values 1,4,6,9; target=10
-STACK: pair(1) -> scan(4,6,9) -> pair(4) -> scan(6)
-HEAP: 1->4->6->9
-BASE CASE: no outer node or no remaining scan nodes.
-UNWIND: 4+6=10 returns true.
-FINAL: pair found = true
-COMPLEXITY: Time O(n^2), space O(n). Iterative space O(1).
+11. FlattenMultilevelList.cpp
+Input: node 1 child=3, next=2
+Frame 1: flatten(1)
+Frame 2: flatten(child=3)
+Frame 3/base: flatten(child/next of 3)
+Frame 4: flatten(next=2)
+Heap before: 1(child 3)(next 2)
+Heap evolution: output 1, then child 3, then next 2.
+Base case: node is NULL.
+Edge cases: child only, next only, empty list.
+Final heap/output: 1->3->2
+Complexity: O(n) time; O(n) stack for depth.
 
-11
-INPUT: node 1 has child 3 and next 2
-STACK: flatten(1) -> flatten(child=3) -> return -> flatten(next=2)
-HEAP: 1 child->3; 1 next->2
-BASE CASE: current node is NULL.
-UNWIND: visit child before next sibling.
-FINAL: 1->3->2
-COMPLEXITY: Time O(n), space O(n). Iterative stack space O(n).
+12. RotateDoublyList.cpp
+Input: 1<->2<->3<->4<->NULL; k=2
+Frame 1: locate split at index 2
+Frame 2: set node 2.next=NULL
+Frame 3: set tail.next=head
+Frame 4/base: k<=0 or empty
+Heap before: 1<->2<->3<->4
+Heap evolution: remove old head-side chain and reconnect tail to old 1.
+Base cases: k=0, k>=n, empty list.
+Edge cases: k negative, k exact list length.
+Final heap: 3<->4<->1<->2
+Complexity: O(n) time; O(n) if recursive traversal.
 
-12
-INPUT: 1<->2<->3<->4; k=2
-STACK: rotate(head=1,k=2) -> locate node 3 -> reconnect
-HEAP: 1<->2<->3<->4
-BASE CASE: list is NULL or k is zero.
-UNWIND: cut before 3; attach 1,2 after 4.
-FINAL: 3<->4<->1<->2
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+13. CircularCycleLength.cpp
+Input: 1->2->3->4->1
+Frame 1: cycleLength(1,count=1)
+Frame 2: cursor=2,count=2
+Frame 3: cursor=3,count=3
+Frame 4/base: cursor=4,count=4, next=1
+Heap before: 1->2->3->4->1
+Heap evolution: cursor advances; count increments.
+Base cases: head is NULL; cursor returns to head.
+Edge case: one-node circle.
+Final return: 4
+Complexity: O(n) time; O(n) stack.
 
-13
-INPUT: 1->2->3->4->HEAD
-STACK: count(1,0) -> count(2,1) -> count(3,2) -> count(4,3)
-HEAP: circular list 1->2->3->4->HEAD
-BASE CASE: cursor returns to HEAD.
-UNWIND: counts become 1,2,3,4.
-FINAL: cycle length = 4
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+14. SortedCircularInsertion.cpp
+Input: 1->3->1; insert 2
+Frame 1: insertSorted(1,2)
+Frame 2: insertSorted(3,2)
+Frame 3/base: insertion point before 3
+Frame 4: repair tail and circular links
+Heap before: 1->3->1
+Heap evolution: set 1.next=2 and 2.next=3.
+Base cases: empty, insert at head, insert at tail.
+Edge: duplicate values.
+Final: 1->2->3->1
+Complexity: O(n) worst; O(n) stack.
 
-14
-INPUT: 1->3->HEAD; insert 2
-STACK: insert(1) -> insert(3) -> insertion point
-HEAP: 1->3->HEAD
-BASE CASE: empty list or next value is >= 2.
-UNWIND: link 1->2->3; keep 3->HEAD.
-FINAL: 1->2->3->HEAD
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+15. DeleteCircularNodeNoHead.cpp
+Input: 1->2->3->1; successor node 2 is provided
+Frame 1: copy data from 2 into 1
+Frame 2: 1.next=3
+Frame 3/base: delete node 2
+Frame 4: complete
+Heap before: 1->2->3->1
+Heap evolution: copy 2's value, but actual problem requires bypass 2.
+Base cases: node is NULL, no successor, one-node list.
+Edge: input with only the target node; cannot delete it with headless copy.
+Final: 1->3->1
+Complexity: O(1) time/space.
 
-15
-INPUT: 1->2->3->HEAD; given node 1
-STACK: deleteAfter(1)
-HEAP: 1->2->3->HEAD
-BASE CASE: node or successor is NULL.
-UNWIND: set 1->next to 3; delete node 2.
-FINAL: 1->3->HEAD
-COMPLEXITY: Time O(1), space O(1). Same iteratively.
+16. SplitCircularList.cpp
+Input: 1->2->3->4->1
+Frame 1: split(head,4)
+Frame 2: locate midpoint 2
+Frame 3: close first ring
+Frame 4/base: close second ring
+Heap before: one circular chain
+Heap evolution: 2.next=1; 4.next=3.
+Base cases: empty and one node.
+Edge: odd/even number of nodes.
+Final: 1->2->1 and 3->4->3
+Complexity: O(n) time; pointer split O(1) space.
 
-16
-INPUT: 1->2->3->4->HEAD
-STACK: split(1,4) -> find midpoint -> close rings
-HEAP: one circular list
-BASE CASE: empty list or one node.
-UNWIND: close first ring 1->2->1; close second ring 3->4->3.
-FINAL: first=1->2->HEAD; second=3->4->HEAD
-COMPLEXITY: Time O(n), space O(1). Recursive traversal space O(n).
+17. Josephus.cpp
+Input: n=7,k=3
+Frame 1: josephus(7,k)
+Frame 2: josephus(6,k)
+Frame 3: josephus(5,k)
+Frame 4/base: josephus(1,k)
+Heap/ADT: 1,2,3,4,5,6,7
+Heap evolution: remove 3,6,2,... on unwind.
+Base case: n==1 -> 0.
+Edge: k=1; k>n; n=0 or n=1.
+Final survivor: position 4
+Complexity: O(n) time; O(n) stack.
 
-17
-INPUT: n=7, k=3
-STACK: josephus(7) -> josephus(6) -> josephus(5) -> josephus(4)
-HEAP/ADT: positions 1 2 3 4 5 6 7
-BASE CASE: josephus(1)=0.
-UNWIND: survivor indexes are remapped by (old+k) mod n.
-FINAL: survivor = position 4
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+18. SortStack.cpp
+Input: TOP [2,4,1,3] (top-left)
+Frame 1: sort(); pop 2
+Frame 2: pop 4
+Frame 3: pop 1
+Frame 4/base: pop 3, then empty
+Heap/ADT: stack values after each pop
+Unwind: sortedInsert restores 1,2,3,4.
+Base case: stack empty.
+Edge: empty, one item, duplicates, descending order.
+Final: TOP [1,2,3,4]
+Complexity: O(n^2) time; O(n) stack.
 
-18
-INPUT: stack TOP=2,4,1,3
-STACK: sort(3) -> sort(1) -> sort(4) -> sort(2)
-HEAP/ADT: TOP | 2 | 4 | 1 | 3
-BASE CASE: empty stack.
-UNWIND: insert each popped value into sorted position.
-FINAL: TOP=1,2,3,4
-COMPLEXITY: Time O(n^2), space O(n).
+19. ReverseStack.cpp
+Input: TOP [3,2,1]
+Frame 1: reverse(); pop 3
+Frame 2: pop 2
+Frame 3: pop 1
+Frame 4/base: empty stack
+Heap/ADT: show stack after every pop and restoration
+Base case: stack empty.
+Edge: empty stack and one item.
+Unwind: restore 3, then 2, then 1.
+Final: TOP [1,2,3]
+Complexity: O(n^2) or O(n) depending on helper; O(n) stack.
 
-19
-INPUT: stack TOP=3,2,1
-STACK: reverse(3) -> reverse(2) -> reverse(1) -> base
-HEAP/ADT: TOP | 3 | 2 | 1
-BASE CASE: empty stack.
-UNWIND: restore values in reverse order.
-FINAL: TOP=1,2,3
-COMPLEXITY: Time O(n^2), space O(n).
+20. EvaluatePostfix.cpp
+Input: + 3 * 4 2
+Frame 1: eval('+')
+Frame 2: eval('3')
+Frame 3: eval('*')
+Frame 4/base: eval numbers 4 and 2
+ADT: operand stack
+Unwind: 4*2=8; 3+8=11.
+Base case: input token is a number.
+Edge: division by zero, unknown token, missing operands.
+Final: 11
+Complexity: O(n) time; O(n) stack/recursion.
 
-20
-INPUT: postfix expression + 3 * 4 2
-STACK: eval(+) -> eval(3) -> eval(*) -> eval(4)
-HEAP/ADT: expression tokens
-BASE CASE: token is a number.
-UNWIND: compute 4*2=8; compute 3+8=11.
-FINAL: result = 11
-COMPLEXITY: Time O(n), space O(n).
+21. BalancedParentheses.cpp
+Input: ({[]})
+Frame 1: index0, opener '('
+Frame 2: index1, opener '{'
+Frame 3: index2, opener '['
+Frame 4/base: end of string
+ADT: delimiter stack (, {, [
+Heap evolution: close ],},), then verify stack is empty.
+Base case: end of input.
+Edge: unmatched opener, unmatched closer, wrong closer type.
+Final: true
+Complexity: O(n) time; O(n) recursion/delimiter space.
 
-21
-INPUT: ({[]})
-STACK: index 0 depth 1 -> index 1 depth 2 -> index 2 depth 3 -> unwind
-HEAP/ADT: delimiter stack grows (, (, [, { and then empties.
-BASE CASE: end of string; stack must be empty.
-UNWIND: remove }, ], ), } in matching order.
-FINAL: balanced = true
-COMPLEXITY: Time O(n), space O(n).
+22. ReverseQueue.cpp
+Input: FRONT 1,2,3,4 REAR
+Frame 1: pop 1
+Frame 2: pop 2
+Frame 3: pop 3
+Frame 4/base: pop 4, queue empty
+Heap/ADT: queue after each pop
+Unwind: enqueue 4,3,2,1.
+Base case: queue empty.
+Edge: empty and one-item queue.
+Final: FRONT 4,3,2,1 REAR
+Complexity: O(n) time/stack.
 
-22
-INPUT: queue FRONT=1,2,3,4 REAR
-STACK: reverse(1) -> reverse(2) -> reverse(3) -> reverse(4)
-HEAP/ADT: FRONT | 1 | 2 | 3 | 4 | REAR
-BASE CASE: queue is empty.
-UNWIND: enqueue each removed value at the rear.
-FINAL: FRONT=4,3,2,1 REAR
-COMPLEXITY: Time O(n), space O(n).
+23. RecursiveQueueInsertion.cpp
+Input: 1,2,3,4
+Frame 1: enqueueRecursive(1)
+Frame 2: enqueueRecursive(2)
+Frame 3: enqueueRecursive(3)
+Frame 4/base: enqueueRecursive(4), then index==size
+ADT: queue empty -> 1 -> 1,2 -> 1,2,3 -> 1,2,3,4
+Base case: index equals input size.
+Edge: empty input and duplicate values.
+Final: FRONT 1,2,3,4 REAR
+Complexity: O(n) time/stack; iterative O(n)/O(1).
 
-23
-INPUT: values 1,2,3,4
-STACK: enqueue(1) -> enqueue(2) -> enqueue(3) -> enqueue(4)
-HEAP/ADT: queue starts empty.
-BASE CASE: input index equals input length.
-UNWIND: queue receives 1, then 2, then 3, then 4.
-FINAL: FRONT=1,2,3,4 REAR
-COMPLEXITY: Time O(n), space O(n). Iterative space O(1).
+24. InterleaveQueue.cpp
+Input: FRONT 1,2,3,4 REAR
+Frame 1: collect 1
+Frame 2: collect 2
+Frame 3: collect 3
+Frame 4/base: collect 4
+ADT: first half 1,2; second half 3,4
+Unwind: enqueue 1,3,2,4.
+Base cases: empty; n<=1.
+Edge: odd queue length and one queue.
+Final: FRONT 1,3,2,4 REAR
+Complexity: O(n) time; O(n) saved values/frames.
 
-24
-INPUT: queue FRONT=1,2,3,4 REAR
-STACK: collect(1) -> collect(2) -> collect(3) -> collect(4)
-HEAP/ADT: first half=1,2; second half=3,4.
-BASE CASE: all values collected.
-UNWIND: enqueue 1,3, then 2,4.
-FINAL: FRONT=1,3,2,4 REAR
-COMPLEXITY: Time O(n), space O(n).
+25. BinaryQueueNumbers.cpp
+Input: generate 1 through 8
+Frame 1: generate(prefix="")
+Frame 2: enqueue 1
+Frame 3: enqueue 2
+Frame 4/base: continue through 8
+ADT: queue changes as values are generated.
+Base case: count reaches n or queue size reaches n.
+Edge: n<=0 and n=1.
+Final: 1,2,3,4,5,6,7,8
+Complexity: O(n) time/output space; O(n) recursion/queue.
 
-25
-INPUT: generate values through n=8
-STACK: binary(4) -> binary(3) -> binary(2) -> binary(1)
-HEAP/ADT: output starts empty.
-BASE CASE: n=0.
-UNWIND: append 1,2,3,4,5,6,7,8.
-FINAL: output=1,2,3,4,5,6,7,8
-COMPLEXITY: Time O(n), space O(n) including output.
+26. BinarySearchSortedList.cpp
+Input: 1->2->3->4->5->6->7; target=6
+Frame 1: search(1..7), midpoint=4
+Frame 2: search(5..7), midpoint=6
+Frame 3/base: equal target
+Frame 4: return true upward
+Heap: sorted chain
+Heap evolution: draw selected range and pointer/traversal to midpoint.
+Base cases: range empty; target equals midpoint.
+Edge: target below first, above last, duplicates.
+Return: true
+Complexity: O(n log n) here; search stack O(log n).
 
-26
-INPUT: 1->2->3->4->5->6->7; target=6
-STACK: search(1..7), mid=4 -> search(5..7), mid=6 -> found
-HEAP: sorted linked list 1->2->3->4->5->6->7
-BASE CASE: range is empty or midpoint equals target.
-UNWIND: discard left half, then return true.
-FINAL: found = true
-COMPLEXITY: Time O(n log n), space O(log n) search frames.
+27. QuickSortLinkedList.cpp
+Input: 3->1->4->2
+Frame 1: quick(3) pivot 3
+Frame 2: partition 1,2 and 4
+Frame 3: quick(less=1,2)
+Frame 4/base: quick(NULL); sorted 1,2
+Heap: less, equal, greater chains
+Unwind: concatenate less=1,2 + equal=3 + greater=4.
+Base cases: empty and one node.
+Edge: duplicates, sorted input, reverse-sorted input.
+Final: 1->2->3->4
+Complexity: average O(n log n), worst O(n^2), O(n) stack.
 
-27
-INPUT: 3->1->4->2
-STACK: quick(3) -> quick(1) -> quick(4) -> base
-HEAP: list 3->1->4->2
-BASE CASE: list is empty or has one node.
-UNWIND: pivot 3; less=1,2; equal=3; greater=4; concatenate.
-FINAL: 1->2->3->4
-COMPLEXITY: Average O(n log n), worst O(n^2), space O(n).
+28. MergeSortLinkedList.cpp
+Input: 4->1->3->2
+Frame 1: mergeSort(4,1,3,2)
+Frame 2: split 4,1 and 3,2
+Frame 3: split and merge 1,4
+Frame 4/base: merge 2,3
+Heap: halves and merged chains
+Unwind: merge 1,4 and 2,3; merge final 1,2,3,4.
+Base cases: zero or one node.
+Edge: empty, one node, duplicates.
+Final: 1->2->3->4
+Complexity: O(n log n) time; O(log n) stack.
 
-28
-INPUT: 4->1->3->2
-STACK: sort(4) -> sort(1) -> merge(4,1) -> merge(3,2)
-HEAP: list 4->1->3->2
-BASE CASE: list has zero or one node.
-UNWIND: split into halves; merge in order.
-FINAL: 1->2->3->4
-COMPLEXITY: Time O(n log n), space O(log n).
+29. HeapSort.cpp
+Input: [3,1,4,2]
+Frame 1: heapify/build index1
+Frame 2: heapify index1
+Frame 3: heapify root index0
+Frame 4/base: no larger child
+Heap/ADT: array boxes before and after each swap
+Unwind: swap with largest child, then swap root for extraction.
+Base case: no child or child not larger.
+Edge: empty, one item, duplicates.
+Final: [1,2,3,4]
+Complexity: build O(n), heap sort O(n log n), stack O(log n).
 
-29
-INPUT: array [3,1,4,2]
-STACK: build(1) -> heapify(1) -> heapify(0) -> swap
-HEAP/ADT: parent 3; children 1 and 4.
-BASE CASE: heapify index has no larger child.
-UNWIND: swap 3 and 4; extract maximum values.
-FINAL: sorted array [1,2,3,4]
-COMPLEXITY: Time O(n log n), space O(log n). Iterative space O(1).
-
-30
-INPUT: array [4,1,3,2]
-STACK: insertion(4) -> insertion(3) -> insertion(2) -> base
-HEAP/ADT: sorted prefix grows one element at a time.
-BASE CASE: prefix length is 1.
-UNWIND: insert 1 into [4]; insert 3; insert 2.
-FINAL: sorted array [1,2,3,4]
-COMPLEXITY: Time O(n^2), space O(n). Iterative space O(1).
+30. RecursiveInsertionSort.cpp
+Input: [4,1,3,2]
+Frame 1: insertionSort(n=4)
+Frame 2: insertionSort(n=3)
+Frame 3: insertionSort(n=2)
+Frame 4/base: insertionSort(n=1)
+Heap/ADT: sorted prefix [4], [1,4], [1,3,4], [1,2,3,4]
+Unwind: insert last value and shift larger prefix values right.
+Base case: n<=1.
+Edge: empty, one item, sorted, reverse-sorted, duplicates.
+Final: [1,2,3,4]
+Complexity: average/worst O(n^2); best O(n); stack O(n).
